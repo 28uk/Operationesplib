@@ -2439,11 +2439,11 @@ local function render(rec, cfg, dist)
     local tr = 1 - view.fade
     if rec.deathTime > 0 then
         local age = view.time - rec.deathTime
-        if age > 1.2 then
+        if age > 0.6 then
             hideRecord(rec)
             return
         end
-        tr = mmin(tr, age / 1.2)
+        tr = mmin(tr, age / 0.6)
     end
 
     local renderer = rec.renderer
@@ -2676,12 +2676,20 @@ local function processEntity(entity, isPlayer, options, ownerKey)
     if isPlayer then
         local isTeam = state.teamVal[entity]
         local at = state.teamAt[entity]
-        if at == nil or now - at > 0.5 then
+        if at == nil or now - at > 0.1 then
             isTeam = espModule.IsTeam(entity) and true or false
             state.teamVal[entity] = isTeam
             state.teamAt[entity] = now
         end
         cfg = isTeam and settings.Teammate or settings.Enemy
+        if isTeam and not settings.Teammate.Enabled then
+            if rec then hideRecord(rec) end
+            return
+        end
+        if not isTeam and not settings.Enemy.Enabled then
+            if rec then hideRecord(rec) end
+            return
+        end
     else
         cfg = settings.AI
     end
@@ -2732,7 +2740,7 @@ local function processEntity(entity, isPlayer, options, ownerKey)
         if rec.deathTime == 0 then
             rec.deathTime = now
         end
-        if now - rec.deathTime > 1.2 then
+        if now - rec.deathTime > 0.6 then
             hideRecord(rec)
             return
         end
@@ -2901,7 +2909,7 @@ local function processViewmodel(vm)
             if rec.deathTime == 0 then
                 rec.deathTime = now
             end
-            if now - rec.deathTime > 1.2 then
+            if now - rec.deathTime > 0.6 then
                 hideRecord(rec)
                 return
             end
